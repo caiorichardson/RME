@@ -4,6 +4,13 @@ All notable changes to **REA Memory Expansion (RME)** are documented in this fil
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0-alpha.1] - 2026-12-09
+
+### Added
+- **PT-BR Graphical Control Panel (`rme-ui`):** Native Windows 11 dark-mode Win32 dashboard showing physical RAM, NVMe volume/bus detection, cache hit rate, throughput, latency percentiles, integrity errors, transparency warnings, and `--diagnostic-json` export.
+- **Reversible User-Space Installer & Uninstaller (`rme-setup`):** Graphical & CLI installer targeting `%LOCALAPPDATA%\RME` without admin privileges, with explicit confirmation, zero auto-activation, manifest-tracked zero-residue uninstallation, and `scripts/verify-vm-lifecycle.ps1`.
+- **Storage Enumeration & OS Build Check (`rme-storage-win32`):** Added `enumerate_storage_volumes()` and `ntdll!RtlGetVersion` `query_windows_build()`.
+
 ## [0.2.0-alpha.1] - 2026-12-09
 
 ### Added / Changed

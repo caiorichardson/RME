@@ -6,6 +6,8 @@ members = [
     "crates/rme-ffi",
     "crates/rme-bench",
     "crates/rme-cli",
+    "crates/rme-ui",
+    "crates/rme-setup",
 ]
 
 [workspace.package]

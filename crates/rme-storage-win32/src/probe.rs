@@ -7,7 +7,7 @@ use std::path::Path;
 use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, GetDiskFreeSpaceExW,
-    GetDiskFreeSpaceW, GetVolumePathNameW, OPEN_EXISTING,
+    GetDiskFreeSpaceW, GetDriveTypeW, GetLogicalDrives, GetVolumePathNameW, OPEN_EXISTING,
 };
 use windows_sys::Win32::System::IO::DeviceIoControl;
 use windows_sys::Win32::System::Ioctl::{
@@ -302,6 +302,83 @@ fn probe_ioring_capabilities() -> (bool, u32) {
     } else {
         (false, 0)
     }
+}
+
+#[derive(Clone, Debug)]
+pub struct WindowsBuildInfo {
+    pub major: u32,
+    pub minor: u32,
+    pub build: u32,
+    pub is_windows_11: bool,
+}
+
+#[repr(C)]
+struct OSVersionInfoExW {
+    dw_os_version_info_size: u32,
+    dw_major_version: u32,
+    dw_minor_version: u32,
+    dw_build_number: u32,
+    dw_platform_id: u32,
+    sz_csd_version: [u16; 128],
+    w_service_pack_major: u16,
+    w_service_pack_minor: u16,
+    w_suite_mask: u16,
+    w_product_type: u8,
+    w_reserved: u8,
+}
+
+/// Queries the real Windows OS build number via `ntdll!RtlGetVersion`.
+pub fn query_windows_build() -> WindowsBuildInfo {
+    let ntdll = to_wide_null("ntdll.dll");
+    // SAFETY: `ntdll.dll` is mapped into every Win32 process.
+    let hmod = unsafe { GetModuleHandleW(ntdll.as_ptr()) };
+    if !hmod.is_null()
+        && let Some(p) = unsafe { GetProcAddress(hmod, c"RtlGetVersion".as_ptr().cast()) }
+    {
+        type RtlGetVersionFn = unsafe extern "system" fn(*mut OSVersionInfoExW) -> i32;
+        let rtl_fn: RtlGetVersionFn = unsafe {
+            std::mem::transmute::<unsafe extern "system" fn() -> isize, RtlGetVersionFn>(p)
+        };
+        let mut info: OSVersionInfoExW = unsafe { std::mem::zeroed() };
+        info.dw_os_version_info_size = std::mem::size_of::<OSVersionInfoExW>() as u32;
+        if unsafe { rtl_fn(&mut info) } == 0 {
+            return WindowsBuildInfo {
+                major: info.dw_major_version,
+                minor: info.dw_minor_version,
+                build: info.dw_build_number,
+                is_windows_11: info.dw_major_version >= 10 && info.dw_build_number >= 22000,
+            };
+        }
+    }
+    WindowsBuildInfo {
+        major: 0,
+        minor: 0,
+        build: 0,
+        is_windows_11: false,
+    }
+}
+
+/// Enumerates all fixed local volumes (`DRIVE_FIXED`) with storage bus & capacity metadata.
+pub fn enumerate_storage_volumes() -> Vec<StorageProbeReport> {
+    const DRIVE_FIXED: u32 = 3;
+    let mask = unsafe { GetLogicalDrives() };
+    let mut reports = Vec::new();
+    for letter_idx in 0..26u32 {
+        if (mask & (1u32 << letter_idx)) == 0 {
+            continue;
+        }
+        let letter = (b'A' + letter_idx as u8) as char;
+        let root = format!("{letter}:\\");
+        let wide_root = to_wide_null(&root);
+        let drive_type = unsafe { GetDriveTypeW(wide_root.as_ptr()) };
+        if drive_type != DRIVE_FIXED {
+            continue;
+        }
+        if let Ok(rep) = probe_storage_for_path(Path::new(&root)) {
+            reports.push(rep);
+        }
+    }
+    reports
 }
 
 pub(crate) fn to_wide_null(s: &str) -> Vec<u16> {

@@ -20,10 +20,11 @@
 - [x] **C ABI Crate (`rme-ffi`):** Stable `extern "C"` header ([rme.h](crates/rme-ffi/include/rme.h)) validated with an MSVC C consumer (`c_smoke_test.c`)
 - [x] **Virtual Address Arena Prototype (`RmeVirtualArena`):** Controlled single-process `VirtualAlloc(MEM_RESERVE)` + `MEM_DECOMMIT` + Vectored Exception Handler demand-paging arena benchmarked against explicit handle APIs
 
-## Phase 3 — Desktop UI (PT-BR) & Reversible Installer
+## Phase 3 — Desktop UI (PT-BR) & Reversible Installer (Completed — Host Validated)
 
-- [ ] **Modern PT-BR Desktop Control Panel:** Real-time charts for cache hit rate, read/write throughput, latency percentiles, NVMe bytes written, and safety alerts
-- [ ] **Reversible Windows 11 Installer & Uninstaller:** Clean VM-tested installer with compatibility checks, explicit NVMe reservation confirmation, diagnostic export, and zero-residue removal ([installer-plan.md](docs/installer-plan.md))
+- [x] **Modern PT-BR Desktop Control Panel (`rme-ui`):** Native Windows 11 dark-mode Win32 GUI displaying RAM, NVMe volume selection, capacity reservation, cache hit rate, throughput, latency, integrity alerts, and diagnostic JSON export
+- [x] **Reversible Windows 11 Installer & Uninstaller (`rme-setup`):** Per-user `%LOCALAPPDATA%\RME` installer/uninstaller with compatibility verification, 15% headroom guard, zero auto-activation, manifest-tracked removal, and `verify-vm-lifecycle.ps1`
+- [ ] **External Windows 11 VM Snapshot Matrix:** Execute `scripts/verify-vm-lifecycle.ps1` inside an isolated clean-snapshot Windows 11 VM for external release validation
 
 ## Phase 4 — Exploratory Virtualization Research (Architecture B)
 

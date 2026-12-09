@@ -38,6 +38,8 @@ Após pesquisar três arquiteturas ([docs/architecture.md](docs/architecture.md)
 | [`rme-core`](crates/rme-core) | Motor em camadas: cache limitado em RAM física, despejo em lote (`CLOCK`/`LRU`), `pin/unpin`, compressão `FastLz` com I/O parcial de setores, prefetcher sequencial, checksum `CRC32C` e recuperação após queda via superbloco duplo + journal |
 | [`rme-storage-win32`](crates/rme-storage-win32) | Diagnóstico Windows 11, backends não-bufferizados **`CreateIoRing`** + **IOCP** (`Win32BestStore`) e arena virtual de processo único **`RmeVirtualArena`** (`VirtualAlloc` + VEH) |
 | [`rme-ffi`](crates/rme-ffi) | Biblioteca C/C++ ABI (`cdylib` / `staticlib`) e cabeçalho [`rme.h`](crates/rme-ffi/include/rme.h) |
+| [`rme-ui`](crates/rme-ui) | Painel de controle gráfico nativo em Windows 11 (Modo Escuro, PT-BR) com exportação diagnóstica |
+| [`rme-setup`](crates/rme-setup) | Instalador e desinstalador reversível em espaço de usuário (`%LOCALAPPDATA%\RME`) sem resíduos |
 | [`rme-bench`](crates/rme-bench) | Suíte reproduzível comparando RAM física, `CreateFileMappingW`, IOCP, `IoRing`, `64K FastLz` e `RmeVirtualArena` |
 | [`rme-cli`](crates/rme-cli) | Painel de diagnóstico e protótipo controlado em **Português Brasileiro (PT-BR)** |
 
@@ -85,6 +87,13 @@ cargo run --release -p rme-cli
 
 # Executar protótipo controlado (com confirmação explícita e remoção automática ao final)
 cargo run --release -p rme-cli -- --reserve-mb 32 --ram-cache-mb 8 --confirm-reserve
+
+# Abrir painel gráfico em PT-BR ou instalador reversível
+cargo run --release -p rme-ui
+cargo run --release -p rme-setup
+
+# Validar ciclo instalação -> atualização -> desativação -> desinstalação sem resíduos
+powershell -ExecutionPolicy Bypass -File scripts/verify-vm-lifecycle.ps1
 
 # Executar benchmarks reproduzíveis
 cargo run --release -p rme-bench -- --dataset-mb 32 --ram-cache-mb 8

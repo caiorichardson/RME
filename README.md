@@ -38,6 +38,8 @@ After auditing three architectural candidates ([docs/architecture.md](docs/archi
 | [`rme-core`](crates/rme-core) | OS-agnostic tiered page engine: bounded RAM cache, batched `CLOCK`/`LRU` eviction, pin/unpin, `FastLz` partial-sector compression, stride prefetcher, Castagnoli `CRC32C` integrity, and double-buffered superblock + journal crash recovery |
 | [`rme-storage-win32`](crates/rme-storage-win32) | Windows 11 hardware probes, runtime-probed **`CreateIoRing`** + **IOCP** unbuffered aligned backing stores (`Win32BestStore`), and single-process **`RmeVirtualArena`** (`VirtualAlloc` + VEH demand paging) |
 | [`rme-ffi`](crates/rme-ffi) | C/C++ ABI library (`cdylib` / `staticlib`) and [`rme.h`](crates/rme-ffi/include/rme.h) |
+| [`rme-ui`](crates/rme-ui) | Native Windows 11 dark-mode PT-BR graphical control panel & diagnostic exporter |
+| [`rme-setup`](crates/rme-setup) | Per-user reversible graphical/CLI installer, deactivator & zero-residue uninstaller |
 | [`rme-bench`](crates/rme-bench) | Reproducible benchmark suite comparing Physical RAM, Windows `CreateFileMappingW`, IOCP, `IoRing`, `64K FastLz`, and `RmeVirtualArena` |
 | [`rme-cli`](crates/rme-cli) | Brazilian Portuguese (`PT-BR`) diagnostic and controlled prototype CLI |
 
@@ -85,6 +87,13 @@ cargo run --release -p rme-cli
 
 # Run controlled prototype (explicitly confirms temporary 32 MiB reservation and cleans up)
 cargo run --release -p rme-cli -- --reserve-mb 32 --ram-cache-mb 8 --confirm-reserve
+
+# Launch PT-BR graphical control panel or reversible installer
+cargo run --release -p rme-ui
+cargo run --release -p rme-setup
+
+# Verify clean install -> upgrade -> deactivate -> zero-residue uninstall lifecycle
+powershell -ExecutionPolicy Bypass -File scripts/verify-vm-lifecycle.ps1
 
 # Run reproducible benchmarks
 cargo run --release -p rme-bench -- --dataset-mb 32 --ram-cache-mb 8

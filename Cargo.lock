@@ -32,10 +32,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "rme-setup"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "rme-core",
+ "rme-storage-win32",
+ "windows-sys",
+]
+
+[[package]]
 name = "rme-storage-win32"
 version = "0.1.0-alpha.1"
 dependencies = [
  "rme-core",
+ "windows-sys",
+]
+
+[[package]]
+name = "rme-ui"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "rme-core",
+ "rme-storage-win32",
  "windows-sys",
 ]
 
