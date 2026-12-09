@@ -1,0 +1,14 @@
+[package]
+name = "rme-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "C/C++ ABI bindings for REA Memory Expansion (RME)"
+
+[lib]
+name = "rme_ffi"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+rme-core = { path = "../rme-core" }
+rme-storage-win32 = { path = "../rme-storage-win32" }

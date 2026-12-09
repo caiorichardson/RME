@@ -1,0 +1,10 @@
+[package]
+name = "rme-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "REA Memory Expansion (RME) PT-BR diagnostic interface and controlled prototype CLI"
+
+[dependencies]
+rme-core = { path = "../rme-core" }
+rme-storage-win32 = { path = "../rme-storage-win32" }

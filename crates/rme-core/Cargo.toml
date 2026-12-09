@@ -1,0 +1,8 @@
+[package]
+name = "rme-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "User-mode tiered RAM/NVMe memory engine core for REA Memory Expansion (RME)"
+
+[dependencies]

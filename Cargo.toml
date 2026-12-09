@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rme-core",
+    "crates/rme-storage-win32",
+    "crates/rme-ffi",
+    "crates/rme-bench",
+    "crates/rme-cli",
+]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "MIT"

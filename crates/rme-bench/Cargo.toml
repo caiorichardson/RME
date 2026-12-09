@@ -1,0 +1,15 @@
+[package]
+name = "rme-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Reproducible Windows 11 benchmarks comparing Physical RAM, RME User-Mode Engine, and Windows File Mapping"
+
+[dependencies]
+rme-core = { path = "../rme-core" }
+rme-storage-win32 = { path = "../rme-storage-win32" }
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Threading",
+] }
